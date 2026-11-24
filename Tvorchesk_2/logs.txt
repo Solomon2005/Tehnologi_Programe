@@ -1,0 +1,67 @@
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования> cd .\Tvorchesk_2\
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> if (Test-Path "workspace") { Remove-Item "workspace" -Recurse -Force }
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> python file_exchange_starter.py prepare
+Создана учебная структура: C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2\workspace
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> python file_exchange_starter.py scan
+[
+  {
+    "name": "log.txt",
+    "relative_path": "log.txt",
+    "size_bytes": 37,
+    "modified": "2026-11-24T14:58:34"
+  },
+  {
+    "name": "notes.txt",
+    "relative_path": "notes.txt",
+    "size_bytes": 84,
+    "modified": "2026-11-24T14:58:34"
+  },
+  {
+    "name": "sample.bin",
+    "relative_path": "sample.bin",
+    "size_bytes": 5,
+    "modified": "2026-11-24T14:58:34"
+  },
+  {
+    "name": "task.txt",
+    "relative_path": "nested\\task.txt",
+    "size_bytes": 55,
+    "modified": "2026-11-24T14:58:34"
+  }
+]
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> python file_exchange_starter.py pack --sender TeamA --recipient TeamB
+Создан пакет: C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2\workspace\outbox\TeamA__TeamB__notes.zip
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> python file_exchange_starter.py receive --package "team_A__team_B__notes_Daria.zip" --recipient team_B
+Принято: C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2\workspace\inbox\notes.txt
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> python file_exchange_starter.py report
+Отчёт: C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2\workspace\report.csv
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> Get-Content "workspace\inbox\notes.txt" -Encoding UTF8
+Заметка: основы файловой системы
+UTF-8: привет!
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> Get-Content "workspace\report.csv" -Encoding UTF8
+name,relative_path,size_bytes,modified
+log.txt,log.txt,37,2026-11-24T14:58:34
+notes.txt,notes.txt,84,2026-11-24T14:58:34
+sample.bin,sample.bin,5,2026-11-24T14:58:34
+task.txt,nested\task.txt,55,2026-11-24T14:58:34
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> python tamper_demo.py "workspace\outbox\TeamA__TeamB__notes.zip"
+Создан повреждённый тестовый пакет: workspace\outbox\corrupted_TeamA__TeamB__notes.zip
+Исходный пакет не изменён.
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> python file_exchange_starter.py receive --package "workspace\outbox\corrupted_TeamA__TeamB__notes.zip" --recipient TeamB
+Traceback (most recent call last):
+  File "C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2\file_exchange_starter.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2\file_exchange_starter.py", line 168, in main
+    print("Принято:", receive_package(Path(args.package), INBOX, args.recipient))
+                      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2\file_exchange_starter.py", line 124, in receive_package
+    raise ValueError("Контрольная сумма SHA-256 не совпадает: файл повреждён или подменён")
+ValueError: Контрольная сумма SHA-256 не совпадает: файл повреждён или подменён
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования\Tvorchesk_2> cd ..
+(.venv) PS C:\Users\SOLOMON\Desktop\Технология программирования> python -m Tvorchesk_2.test_selfcheck
+test_01_scan_pattern (__main__.FileExchangeChecks.test_01_scan_pattern) ... ok
+test_02_sha256 (__main__.FileExchangeChecks.test_02_sha256) ... ok
+test_03_exchange (__main__.FileExchangeChecks.test_03_exchange) ... ok
+test_04_corrupted_file_is_rejected (__main__.FileExchangeChecks.test_04_corrupted_file_is_rejected) ... ok
+test_05_csv_report (__main__.FileExchangeChecks.test_05_csv_report) ... ok
